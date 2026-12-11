@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jademy JAMB Past Questions</title>
+<meta name="claude:search" content="A simple website for JAMB past questions PDFs sorted by subject and year. Visitors pick a subject, pay for a file and download it. Includes an admin preview for uploading past questions. Green and white look, similar to an exam prep library or study materials store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4faf6;--ink:#0b2a17;--muted:#4b6655;--card:#fff;--line:#d3e5d9;--dg:#063f1d;--mid:#1eaa3c;--btn:#0a6b2a;--btnt:#fff;--soft:#e4f4e8;--warn:#fff4c9;--warnt:#5a4500;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08140d;--ink:#e8f3ec;--muted:#9db8a8;--card:#0f2417;--line:#21402e;--dg:#7be08f;--btn:#1eaa3c;--btnt:#04200d;--soft:#13301e;--warn:#3a3000;--warnt:#ffe9a0}}
+:root[data-theme="dark"]{--bg:#08140d;--ink:#e8f3ec;--muted:#9db8a8;--card:#0f2417;--line:#21402e;--dg:#7be08f;--btn:#1eaa3c;--btnt:#04200d;--soft:#13301e;--warn:#3a3000;--warnt:#ffe9a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--btn)}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--dg);font-weight:700;font-size:21px;line-height:1.1}
+.brand img{width:40px;height:43px}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.sp{flex:1}
+.btn{display:inline-block;background:var(--btn);color:var(--btnt);border:0;border-radius:10px;padding:11px 18px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--btn);border:2px solid var(--btn)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.hero{padding:34px 0 10px}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.12;margin:0 0 12px;color:var(--dg);font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:52ch;margin:0 0 20px}
+.search{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.search:focus{border-color:var(--mid)}
+.note{background:var(--warn);color:var(--warnt);border-radius:10px;padding:10px 14px;font-size:14px;margin:16px 0}
+h2{font-size:21px;margin:30px 0 12px;color:var(--dg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.grid a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mid);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:500}
+.grid a:hover{background:var(--soft)}
+.grid span{font-size:13px;color:var(--muted);white-space:nowrap}
+.steps{display:grid;gap:12px;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--btn);color:var(--btnt);display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.back{display:inline-block;margin:22px 0 4px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.row .t{flex:1;min-width:180px}
+.row .t b{display:block}
+.row .t span{font-size:13px;color:var(--muted)}
+.price{font-weight:700;color:var(--dg)}
+.empty{padding:26px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+.row.pick{cursor:pointer;align-items:flex-start}
+.row.pick.on{border-color:var(--mid);background:var(--soft)}
+.row input[type=checkbox]{width:24px;height:24px;margin-top:3px;accent-color:var(--btn);flex:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--mid);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));z-index:10;display:none}
+.bar.on{display:block}
+.bar .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar .tot{flex:1;min-width:150px;line-height:1.35}
+.bar .tot b{font-size:20px;color:var(--dg)}
+body.hasbar{padding-bottom:100px}
+.tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--dg);border-radius:6px;padding:1px 8px;margin-left:6px;font-weight:500}
+form.f{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+form.f label{display:grid;gap:5px;font-weight:500;font-size:14px}
+form.f input,form.f select,form.f textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.ov.on{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:22px;max-width:420px;width:100%}
+.modal h3{margin:0 0 8px;color:var(--dg);font-size:20px}
+.modal .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+footer{margin-top:44px;border-top:1px solid var(--line);background:var(--card);padding:22px 0 26px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+footer .sig{font-size:12px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.grid a{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#home"><img src="/logo.png" alt=""><span>Jademy<small>Learn • Prepare • Excel</small></span></a>
+<span class="sp"></span>
+<a class="btn ghost" href="https://wa.me/2348121519511" target="_blank" rel="noopener">Contact us</a>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<footer><div class="wrap">
+<span>Jademy (Ace JAMB) · 08121519511</span>
+<span><a href="#admin">Admin</a></span>
+<span class="sig">Dev.Architect</span>
+</div></footer>
+
+<div class="bar" id="bar"><div class="in"><div class="tot" id="tot"></div><button class="btn ghost" id="clr">Clear</button><button class="btn" id="pay">Pay and download</button></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal">
+<h3 id="mt">Payments are not open yet</h3>
+<p id="mb" style="margin:0;color:var(--muted)">We are still setting up payment. You will be able to pay here and download straight away once it opens.</p>
+<div class="acts"><a class="btn" href="https://wa.me/2348121519511" target="_blank" rel="noopener">Ask on WhatsApp</a><button class="btn ghost" id="mc">Close</button></div>
+</div></div>
+
+<script>
+var SUBJECTS=["Use of English","Mathematics","Biology","Physics","Chemistry","Economics","Government","Literature in English","Christian Religious Studies","Islamic Studies","Geography","Commerce","Principles of Accounts","Agricultural Science","History","Civic Education","Computer Studies","Fine Art","Yoruba","Igbo","Hausa"];
+var items=[],cart=[],isAdmin=false,loadErr=false;
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function naira(n){return "₦"+Number(n).toLocaleString("en-NG")}
+function count(sub){return items.filter(function(i){return i.subject===sub}).length}
+var app=document.getElementById("app");
+function api(url,opt){opt=opt||{};opt.credentials="same-origin";
+  if(opt.body&&typeof opt.body!=="string"){opt.body=JSON.stringify(opt.body);opt.headers={"Content-Type":"application/json"}}
+  return fetch(url,opt).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d})})}
+function loadFiles(){return api("/api/files").then(function(d){items=d.files||[];loadErr=false}).catch(function(){loadErr=true})}
+function loadMe(){return api("/api/me").then(function(d){isAdmin=!!d.admin}).catch(function(){isAdmin=false})}
+
+function home(){
+  return '<section class="hero"><h1>JAMB past questions, one subject at a time.</h1>'+
+  '<p class="lead">Choose your subject, pay for the files you need and download the PDFs.</p>'+
+  '<label for="q" style="position:absolute;left:-9999px">Search subjects</label>'+
+  '<input class="search" id="q" type="search" placeholder="Search for a subject" autocomplete="off"></section>'+
+  '<div class="note">Online payment is not open yet. You can already browse the subjects.</div>'+
+  (loadErr?'<div class="note">We could not load the files. Refresh the page to try again.</div>':'')+
+  '<h2>Subjects</h2><ul class="grid" id="subs">'+subList(SUBJECTS)+'</ul>'+
+  '<h2>How it works</h2><ol class="steps">'+
+  '<li><div><b>Pick a subject</b>Open the subject and see the files and the years each one covers.</div></li>'+
+  '<li><div><b>Tick and pay</b>Tick the files you want. We add up the total for you.</div></li>'+
+  '<li><div><b>Download it</b>Once your payment is confirmed, the PDFs unlock on the same page.</div></li></ol>';
+}
+function subList(list){
+  if(!list.length)return '<li class="empty" style="grid-column:1/-1">No subject matches your search.</li>';
+  return list.map(function(s){var c=count(s);return '<li><a href="#subject-'+slug(s)+'">'+esc(s)+'<span>'+(c?c+(c===1?" file":" files"):"coming soon")+'</span></a></li>'}).join("");
+}
+function subject(sl){
+  var name=SUBJECTS.filter(function(s){return slug(s)===sl})[0];
+  if(!name)return '<a class="back" href="#home">‹ All subjects</a><div class="empty">We could not find that subject.</div>';
+  var rows=items.filter(function(i){return i.subject===name});
+  var h='<a class="back" href="#home">‹ All subjects</a><h1 style="font-size:clamp(26px,6vw,36px)">'+esc(name)+'</h1><p class="lead">Tick the files you want. Your total updates as you choose.</p>';
+  if(!rows.length)h+='<div class="empty">'+(loadErr?'We could not load the files. Refresh the page to try again.':'No past questions uploaded for this subject yet. Check back soon.')+'</div>';
+  rows.forEach(function(r){
+    var on=cart.indexOf(r.id)>-1;
+    h+='<label class="row pick'+(on?' on':'')+'"><input type="checkbox" data-pick="'+r.id+'"'+(on?' checked':'')+'><div class="t"><b>'+esc(r.title)+'</b><span>Years '+esc(r.years)+' · PDF</span>'+(r.description?'<p style="margin:6px 0 0;font-size:14px">'+esc(r.description)+'</p>':'')+'</div><span class="price">'+naira(r.price)+'</span></label>';
+  });
+  return h;
+}
+function admin(msg){
+  var h='<a class="back" href="#home">‹ Back to the site</a>';
+  if(!isAdmin){
+    return h+'<h1 style="font-size:clamp(26px,6vw,36px)">Admin sign in</h1><form class="f" id="lf"><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button><span class="price" id="lm">'+esc(msg||"")+'</span></form>';
+  }
+  h+='<div style="display:flex;align-items:center;gap:12px"><h1 style="font-size:clamp(26px,6vw,36px);flex:1">Admin</h1><button class="btn ghost" data-out="1">Sign out</button></div>'+
+  '<div class="note">PDF upload is the next step. For now you add the listing details here.</div>'+
+  '<form class="f" id="af"><label>Subject<select id="as">'+SUBJECTS.map(function(s){return '<option>'+esc(s)+'</option>'}).join("")+'</select></label>'+
+  '<label>Title<input id="at" required maxlength="80" placeholder="Use of English past questions"></label>'+
+  '<label>Years covered<input id="ay" required maxlength="40" placeholder="1983 to 2004"></label>'+
+  '<label>Description<textarea id="ad" rows="3" maxlength="300" placeholder="Write what is inside this file"></textarea></label>'+
+  '<label>Price in naira<input id="ap" required inputmode="numeric" placeholder="500"></label>'+
+  '<button class="btn" type="submit">Add past question</button>'+(msg?'<span class="price">'+esc(msg)+'</span>':'')+'</form>'+
+  '<h2>Uploaded files</h2>';
+  if(!items.length)h+='<div class="empty">Nothing uploaded yet.</div>';
+  items.forEach(function(r){h+='<div class="row"><div class="t"><b>'+esc(r.title)+'</b><span>'+esc(r.subject)+' · '+esc(r.years)+' · '+naira(r.price)+'</span></div><button class="btn ghost" data-del="'+r.id+'">Delete</button></div>'});
+  return h;
+}
+function route(msg){
+  var h=(location.hash||"#home").slice(1);
+  if(h.indexOf("subject-")===0)app.innerHTML=subject(h.slice(8));
+  else if(h==="admin")app.innerHTML=admin(msg);
+  else app.innerHTML=home();
+  var q=document.getElementById("q");
+  if(q)q.addEventListener("input",function(){document.getElementById("subs").innerHTML=subList(SUBJECTS.filter(function(s){return s.toLowerCase().indexOf(q.value.toLowerCase())>-1}))});
+  var lf=document.getElementById("lf");
+  if(lf)lf.addEventListener("submit",function(e){e.preventDefault();
+    api("/api/login",{method:"POST",body:{password:document.getElementById("lp").value}}).then(function(){isAdmin=true;route()}).catch(function(err){route(err.message)})});
+  var f=document.getElementById("af");
+  if(f)f.addEventListener("submit",function(e){e.preventDefault();
+    api("/api/files",{method:"POST",body:{subject:document.getElementById("as").value,title:document.getElementById("at").value,years:document.getElementById("ay").value,description:document.getElementById("ad").value,price:Number(document.getElementById("ap").value)}})
+    .then(loadFiles).then(function(){route("Added.")}).catch(function(err){route(err.message)})});
+  if(!msg)window.scrollTo(0,0);
+  bar();
+}
+function bar(){
+  var sel=items.filter(function(i){return cart.indexOf(i.id)>-1});
+  var tot=sel.reduce(function(s,i){return s+i.price},0);
+  document.getElementById("bar").classList.toggle("on",sel.length>0);
+  document.body.classList.toggle("hasbar",sel.length>0);
+  document.getElementById("tot").innerHTML=sel.length?sel.length+(sel.length===1?" file":" files")+' selected<br><b>Total '+naira(tot)+'</b>':"";
+  return tot;
+}
+document.addEventListener("click",function(e){
+  var d=e.target.closest("[data-del]"),o=e.target.closest("[data-out]");
+  if(d){var id=Number(d.getAttribute("data-del"));
+    api("/api/files?id="+id,{method:"DELETE"}).then(function(){cart=cart.filter(function(c){return c!==id});return loadFiles()}).then(function(){route("Deleted.")}).catch(function(err){route(err.message)})}
+  if(o)api("/api/logout",{method:"POST"}).then(function(){isAdmin=false;route()});
+});
+document.addEventListener("change",function(e){
+  var c=e.target.closest("[data-pick]");if(!c)return;
+  var id=Number(c.getAttribute("data-pick")),i=cart.indexOf(id);
+  if(c.checked&&i<0)cart.push(id);
+  if(!c.checked&&i>-1)cart.splice(i,1);
+  c.closest(".row").classList.toggle("on",c.checked);bar();
+});
+document.getElementById("clr").addEventListener("click",function(){cart=[];route(" ")});
+document.getElementById("pay").addEventListener("click",function(){var t=bar();document.getElementById("mb").textContent="Your total is "+naira(t)+". We are still setting up payment. Once it opens, you will pay here and your files will unlock straight away.";document.getElementById("ov").classList.add("on")});
+document.getElementById("mc").addEventListener("click",function(){document.getElementById("ov").classList.remove("on")});
+document.getElementById("ov").addEventListener("click",function(e){if(e.target.id==="ov")e.target.classList.remove("on")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.getElementById("ov").classList.remove("on")});
+window.addEventListener("hashchange",function(){route()});
+app.innerHTML='<p class="lead" style="padding-top:30px">Loading…</p>';
+Promise.all([loadFiles(),loadMe()]).then(function(){route()});
+</script>
+</body>
+</html>
