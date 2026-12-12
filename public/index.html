@@ -59,6 +59,41 @@ h2{font-size:21px;margin:30px 0 12px;color:var(--dg)}
 .bar .tot{flex:1;min-width:150px;line-height:1.35}
 .bar .tot b{font-size:20px;color:var(--dg)}
 body.hasbar{padding-bottom:100px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.tile{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mid);border-radius:10px;padding-left:12px}
+.tile.on{background:var(--soft);border-color:var(--mid)}
+.tile input{width:22px;height:22px;accent-color:var(--btn);flex:none}
+.tile a{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 14px 14px 6px;text-decoration:none;color:var(--ink);font-weight:500}
+.tile span{font-size:13px;color:var(--muted);white-space:nowrap}
+.names{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.names li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;word-break:break-word}
+.menu{background:none;border:0;padding:6px;color:var(--ink);cursor:pointer;border-radius:8px}
+.drop{display:none;border-top:1px solid var(--line);background:var(--card)}
+.drop.on{display:block}
+.drop a{display:block;max-width:860px;margin:0 auto;padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:500}
+.crumb{display:flex;align-items:center;gap:10px;padding:16px 0 4px;font-size:15px;color:var(--muted);flex-wrap:wrap}
+.crumb a{color:var(--muted);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.crumb b{color:var(--btn);font-weight:500}
+.crumb .cu{margin-left:auto;color:var(--btn);font-weight:500}
+.lbl{display:block;font-weight:500;margin:24px 0 8px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.sbox input{padding-left:46px}
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px;flex-wrap:wrap}
+.bar2 h2{margin:0}
+.show{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.show select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0}
+@media (min-width:720px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.card2.on{border-color:var(--mid);background:var(--soft)}
+.card2 .ic{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--mid)}
+.card2 h3{margin:0;font-size:16px;font-weight:500;color:var(--muted);min-height:40px;display:flex;align-items:center;line-height:1.25}
+.card2 .btn{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 8px;font-size:15px}
+.sel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.sel input{width:20px;height:20px;accent-color:var(--btn);flex:none}
+.sel.soon{cursor:default}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0}
 .tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--dg);border-radius:6px;padding:1px 8px;margin-left:6px;font-weight:500}
 form.f{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 form.f label{display:grid;gap:5px;font-weight:500;font-size:14px}
@@ -80,8 +115,9 @@ footer .sig{font-size:12px}
 <header><div class="wrap">
 <a class="brand" href="#home"><img src="/logo.png" alt=""><span>Jademy<small>Learn • Prepare • Excel</small></span></a>
 <span class="sp"></span>
-<a class="btn ghost" href="https://wa.me/2348121519511" target="_blank" rel="noopener">Contact us</a>
-</div></header>
+<button class="menu" id="mn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<nav class="drop" id="dp"><a href="#home">Home</a><a href="https://wa.me/2348121519511" target="_blank" rel="noopener">Contact us</a><a href="#admin">Admin</a></nav></header>
 
 <main class="wrap" id="app"></main>
 
@@ -99,104 +135,171 @@ footer .sig{font-size:12px}
 </div></div>
 
 <script>
-var SUBJECTS=["Use of English","Mathematics","Biology","Physics","Chemistry","Economics","Government","Literature in English","Christian Religious Studies","Islamic Studies","Geography","Commerce","Principles of Accounts","Agricultural Science","History","Civic Education","Computer Studies","Fine Art","Yoruba","Igbo","Hausa"];
-var items=[],cart=[],isAdmin=false,loadErr=false;
+var subjects=[],price=1000,adminFiles=[],cart=[],isAdmin=false,loadErr=false;
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function naira(n){return "₦"+Number(n).toLocaleString("en-NG")}
-function count(sub){return items.filter(function(i){return i.subject===sub}).length}
+function bySlug(sl){return subjects.filter(function(s){return slug(s.name)===sl})[0]}
 var app=document.getElementById("app");
 function api(url,opt){opt=opt||{};opt.credentials="same-origin";
   if(opt.body&&typeof opt.body!=="string"){opt.body=JSON.stringify(opt.body);opt.headers={"Content-Type":"application/json"}}
   return fetch(url,opt).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");return d})})}
-function loadFiles(){return api("/api/files").then(function(d){items=d.files||[];loadErr=false}).catch(function(){loadErr=true})}
+function loadFiles(){return api("/api/files"+(isAdmin?"?all=1":"")).then(function(d){subjects=d.subjects||[];price=d.price;adminFiles=d.admin||[];loadErr=false}).catch(function(){loadErr=true})}
 function loadMe(){return api("/api/me").then(function(d){isAdmin=!!d.admin}).catch(function(){isAdmin=false})}
 
-function home(){
-  return '<section class="hero"><h1>JAMB past questions, one subject at a time.</h1>'+
-  '<p class="lead">Choose your subject, pay for the files you need and download the PDFs.</p>'+
-  '<label for="q" style="position:absolute;left:-9999px">Search subjects</label>'+
-  '<input class="search" id="q" type="search" placeholder="Search for a subject" autocomplete="off"></section>'+
-  '<div class="note">Online payment is not open yet. You can already browse the subjects.</div>'+
-  (loadErr?'<div class="note">We could not load the files. Refresh the page to try again.</div>':'')+
-  '<h2>Subjects</h2><ul class="grid" id="subs">'+subList(SUBJECTS)+'</ul>'+
-  '<h2>How it works</h2><ol class="steps">'+
-  '<li><div><b>Pick a subject</b>Open the subject and see the files and the years each one covers.</div></li>'+
-  '<li><div><b>Tick and pay</b>Tick the files you want. We add up the total for you.</div></li>'+
-  '<li><div><b>Download it</b>Once your payment is confirmed, the PDFs unlock on the same page.</div></li></ol>';
+var query="",per=12,page=1;
+var EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var SEARCH='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+var HOME='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 3 3 11h2v9h5v-6h4v6h5v-9h2z"/></svg>';
+var ICONS={
+book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/>',
+flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',
+leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19c3-5 6-8 10-10"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+scale:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 7a3 3 0 0 0 6 0zM19 8l-3 7a3 3 0 0 0 6 0z"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5C9.5 8.5 10.5 8 12 8s2.5.6 2.5 1.7c0 2.3-5 1.3-5 3.6 0 1 1 1.7 2.5 1.7s2.5-.6 2.5-1.5"/>',
+atom:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/>',
+brush:'<path d="M20 4 10 14"/><path d="M9 13l2 2c0 3-2 5-6 5 1-1 1-3 0-4 1-2 2-3 4-3z"/>',
+monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+cross:'<path d="M12 3v18M6 9h12"/>',
+moon:'<path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+flag:'<path d="M6 21V4M6 5h12l-2 4 2 4H6"/>',
+bug:'<ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V3M7 9 4 7M17 9l3-2M7 14H3M17 14h4M8 19l-3 2M16 19l3 2"/>'
+};
+function iconFor(n){n=n.toLowerCase();
+  if(/english|literature/.test(n))return"book";
+  if(/math|account/.test(n))return"calc";
+  if(/chem/.test(n))return"flask";
+  if(/biolog/.test(n))return"bug";
+  if(/agric/.test(n))return"leaf";
+  if(/physic/.test(n))return"atom";
+  if(/geograph/.test(n))return"globe";
+  if(/govern/.test(n))return"scale";
+  if(/econom|commerce/.test(n))return"coin";
+  if(/art/.test(n))return"brush";
+  if(/computer/.test(n))return"monitor";
+  if(/christian/.test(n))return"cross";
+  if(/islamic/.test(n))return"moon";
+  if(/history/.test(n))return"clock";
+  if(/civic/.test(n))return"flag";
+  return"chat";
 }
-function subList(list){
-  if(!list.length)return '<li class="empty" style="grid-column:1/-1">No subject matches your search.</li>';
-  return list.map(function(s){var c=count(s);return '<li><a href="#subject-'+slug(s)+'">'+esc(s)+'<span>'+(c?c+(c===1?" file":" files"):"coming soon")+'</span></a></li>'}).join("");
+function ico(k){return '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>'}
+function crumb(label){return '<div class="crumb"><a href="#home" aria-label="Home">'+HOME+'<span>Home</span></a><span>/</span><b>'+esc(label)+'</b><a class="cu" href="https://wa.me/2348121519511" target="_blank" rel="noopener">Contact us</a></div>'}
+function card(s){var sl=slug(s.name),n=s.files.length,on=cart.indexOf(sl)>-1;
+  return '<li class="card2'+(on?' on':'')+'"><div class="ic">'+ico(iconFor(s.name))+'</div><h3>'+esc(s.name)+'</h3><a class="btn" href="#subject-'+sl+'">View details '+EYE+'</a>'+
+  (n?'<label class="sel"><input type="checkbox" data-pick="'+sl+'"'+(on?' checked':'')+'> '+n+(n===1?' PDF':' PDFs')+' · '+naira(price)+'</label>':'<span class="sel soon">Coming soon</span>')+'</li>';
+}
+function cards(){
+  var t=query.toLowerCase(),list=subjects.filter(function(s){return s.name.toLowerCase().indexOf(t)>-1});
+  if(!list.length)return '<div class="empty">'+(loadErr?'We could not load the subjects. Refresh the page to try again.':'No subject matches your search.')+'</div>';
+  var size=per===0?list.length:per,pages=Math.max(1,Math.ceil(list.length/size));
+  if(page>pages)page=pages;
+  var h='<ul class="cards">'+list.slice((page-1)*size,page*size).map(card).join("")+'</ul>';
+  if(pages>1)h+='<div class="pager"><button class="btn ghost" data-page="prev"'+(page===1?' disabled':'')+'>Previous</button><span>Page '+page+' of '+pages+'</span><button class="btn ghost" data-page="next"'+(page===pages?' disabled':'')+'>Next</button></div>';
+  return h;
+}
+function home(){
+  return '<p class="lead" style="margin-top:14px">Every subject costs '+naira(price)+' and gives you all the past question PDFs we have for it.</p>'+
+  '<div class="note">Online payment is not open yet. You can already browse and tick your subjects.</div>'+
+  '<label class="lbl" for="q">Search Subjects</label><div class="sbox">'+SEARCH+'<input class="search" id="q" type="search" placeholder="Search Subjects" value="'+esc(query)+'" autocomplete="off"></div>'+
+  '<div class="bar2"><h2>PDF Past Questions</h2><label class="show">Show <select id="per">'+[12,24,0].map(function(v){return '<option value="'+v+'"'+(per===v?' selected':'')+'>'+(v||"All")+'</option>'}).join("")+'</select> entries</label></div>'+
+  '<div id="list">'+cards()+'</div>'+
+  '<h2>How it works</h2><ol class="steps">'+
+  '<li><div><b>Tick your subjects</b>Tick every subject you want. Tap View details to see the files inside.</div></li>'+
+  '<li><div><b>Pay</b>Each subject is '+naira(price)+'. We add up the total for you.</div></li>'+
+  '<li><div><b>Download</b>Once your payment is confirmed, the PDFs unlock on the same page.</div></li></ol>';
 }
 function subject(sl){
-  var name=SUBJECTS.filter(function(s){return slug(s)===sl})[0];
-  if(!name)return '<a class="back" href="#home">‹ All subjects</a><div class="empty">We could not find that subject.</div>';
-  var rows=items.filter(function(i){return i.subject===name});
-  var h='<a class="back" href="#home">‹ All subjects</a><h1 style="font-size:clamp(26px,6vw,36px)">'+esc(name)+'</h1><p class="lead">Tick the files you want. Your total updates as you choose.</p>';
-  if(!rows.length)h+='<div class="empty">'+(loadErr?'We could not load the files. Refresh the page to try again.':'No past questions uploaded for this subject yet. Check back soon.')+'</div>';
-  rows.forEach(function(r){
-    var on=cart.indexOf(r.id)>-1;
-    h+='<label class="row pick'+(on?' on':'')+'"><input type="checkbox" data-pick="'+r.id+'"'+(on?' checked':'')+'><div class="t"><b>'+esc(r.title)+'</b><span>Years '+esc(r.years)+' · PDF</span>'+(r.description?'<p style="margin:6px 0 0;font-size:14px">'+esc(r.description)+'</p>':'')+'</div><span class="price">'+naira(r.price)+'</span></label>';
-  });
+  var s=bySlug(sl);
+  if(!s)return '<div class="empty">'+(loadErr?'We could not load the subjects. Refresh the page to try again.':'We could not find that subject.')+'</div>';
+  var n=s.files.length,on=cart.indexOf(sl)>-1;
+  var h='<h1 style="font-size:clamp(26px,6vw,36px)">'+esc(s.name)+'</h1>';
+  if(!n)return h+'<div class="empty">No past questions uploaded for this subject yet. Check back soon.</div>';
+  h+='<label class="row pick'+(on?' on':'')+'"><input type="checkbox" data-pick="'+sl+'"'+(on?' checked':'')+'><div class="t"><b>All '+n+(n===1?' past question PDF':' past question PDFs')+'</b><span>Tick to add this subject to your total</span></div><span class="price">'+naira(price)+'</span></label>';
+  h+='<h2>Inside this subject</h2><ul class="names">'+s.files.map(function(f){return '<li>'+esc(f)+'</li>'}).join("")+'</ul>';
   return h;
 }
 function admin(msg){
-  var h='<a class="back" href="#home">‹ Back to the site</a>';
-  if(!isAdmin){
-    return h+'<h1 style="font-size:clamp(26px,6vw,36px)">Admin sign in</h1><form class="f" id="lf"><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button><span class="price" id="lm">'+esc(msg||"")+'</span></form>';
-  }
+  var h='';
+  if(!isAdmin)return h+'<h1 style="font-size:clamp(26px,6vw,36px)">Admin sign in</h1><form class="f" id="lf"><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button><span class="price">'+esc(msg||"")+'</span></form>';
   h+='<div style="display:flex;align-items:center;gap:12px"><h1 style="font-size:clamp(26px,6vw,36px);flex:1">Admin</h1><button class="btn ghost" data-out="1">Sign out</button></div>'+
-  '<div class="note">PDF upload is the next step. For now you add the listing details here.</div>'+
-  '<form class="f" id="af"><label>Subject<select id="as">'+SUBJECTS.map(function(s){return '<option>'+esc(s)+'</option>'}).join("")+'</select></label>'+
-  '<label>Title<input id="at" required maxlength="80" placeholder="Use of English past questions"></label>'+
-  '<label>Years covered<input id="ay" required maxlength="40" placeholder="1983 to 2004"></label>'+
-  '<label>Description<textarea id="ad" rows="3" maxlength="300" placeholder="Write what is inside this file"></textarea></label>'+
-  '<label>Price in naira<input id="ap" required inputmode="numeric" placeholder="500"></label>'+
-  '<button class="btn" type="submit">Add past question</button>'+(msg?'<span class="price">'+esc(msg)+'</span>':'')+'</form>'+
+  '<form class="f" id="uf"><label>Subject<select id="us">'+subjects.map(function(s){return '<option>'+esc(s.name)+'</option>'}).join("")+'</select></label>'+
+  '<label>PDF files (you can choose many at once)<input id="uff" type="file" accept="application/pdf" multiple></label>'+
+  '<button class="btn" type="submit" id="ub">Upload</button><span class="price" id="up">'+esc(msg||"")+'</span></form>'+
   '<h2>Uploaded files</h2>';
-  if(!items.length)h+='<div class="empty">Nothing uploaded yet.</div>';
-  items.forEach(function(r){h+='<div class="row"><div class="t"><b>'+esc(r.title)+'</b><span>'+esc(r.subject)+' · '+esc(r.years)+' · '+naira(r.price)+'</span></div><button class="btn ghost" data-del="'+r.id+'">Delete</button></div>'});
+  if(!adminFiles.length)h+='<div class="empty">Nothing uploaded yet.</div>';
+  var last="";
+  adminFiles.forEach(function(r){
+    if(r.subject!==last){last=r.subject;h+='<h3 style="margin:18px 0 8px;font-size:16px;color:var(--dg)">'+esc(r.subject)+'</h3>'}
+    h+='<div class="row"><div class="t"><b>'+esc(r.name)+'</b></div><button class="btn ghost" data-del="'+r.id+'">Delete</button></div>';
+  });
   return h;
 }
+function setUp(t){var el=document.getElementById("up");if(el)el.textContent=t}
+async function uploadAll(sub,files){
+  var done=[],problem="",btn=document.getElementById("ub");btn.disabled=true;
+  try{
+    var m=await import("https://esm.sh/@vercel/blob/client");
+    for(var i=0;i<files.length;i++){
+      var f=files[i];setUp("Uploading "+(i+1)+" of "+files.length+": "+f.name);
+      var b=await m.upload("past-questions/"+slug(sub)+"/"+f.name,f,{access:"private",handleUploadUrl:"/api/upload",multipart:f.size>50*1024*1024});
+      done.push({name:f.name,pathname:b.pathname,size:f.size});
+    }
+  }catch(err){problem=err.message||"Upload failed"}
+  try{
+    if(done.length){await api("/api/files",{method:"POST",body:{subject:sub,files:done}});await loadFiles()}
+  }catch(err){problem=err.message}
+  route(problem?("Saved "+done.length+" file(s), then stopped: "+problem):("Done. "+done.length+(done.length===1?" file":" files")+" added to "+sub+"."));
+}
 function route(msg){
-  var h=(location.hash||"#home").slice(1);
-  if(h.indexOf("subject-")===0)app.innerHTML=subject(h.slice(8));
-  else if(h==="admin")app.innerHTML=admin(msg);
-  else app.innerHTML=home();
+  var h=(location.hash||"#home").slice(1),label="Subjects",body;
+  if(h.indexOf("subject-")===0){var cs=bySlug(h.slice(8));label=cs?cs.name:"Subject";body=subject(h.slice(8))}
+  else if(h==="admin"){label="Admin";body=admin(msg)}
+  else body=home();
+  app.innerHTML=crumb(label)+body;
+  document.getElementById("dp").classList.remove("on");
   var q=document.getElementById("q");
-  if(q)q.addEventListener("input",function(){document.getElementById("subs").innerHTML=subList(SUBJECTS.filter(function(s){return s.toLowerCase().indexOf(q.value.toLowerCase())>-1}))});
+  if(q)q.addEventListener("input",function(){query=q.value;page=1;document.getElementById("list").innerHTML=cards()});
+  var pr=document.getElementById("per");
+  if(pr)pr.addEventListener("change",function(){per=Number(pr.value);page=1;document.getElementById("list").innerHTML=cards()});
   var lf=document.getElementById("lf");
   if(lf)lf.addEventListener("submit",function(e){e.preventDefault();
-    api("/api/login",{method:"POST",body:{password:document.getElementById("lp").value}}).then(function(){isAdmin=true;route()}).catch(function(err){route(err.message)})});
-  var f=document.getElementById("af");
-  if(f)f.addEventListener("submit",function(e){e.preventDefault();
-    api("/api/files",{method:"POST",body:{subject:document.getElementById("as").value,title:document.getElementById("at").value,years:document.getElementById("ay").value,description:document.getElementById("ad").value,price:Number(document.getElementById("ap").value)}})
-    .then(loadFiles).then(function(){route("Added.")}).catch(function(err){route(err.message)})});
+    api("/api/login",{method:"POST",body:{password:document.getElementById("lp").value}}).then(function(){isAdmin=true;return loadFiles()}).then(function(){route()}).catch(function(err){route(err.message)})});
+  var uf=document.getElementById("uf");
+  if(uf)uf.addEventListener("submit",function(e){e.preventDefault();
+    var files=[].slice.call(document.getElementById("uff").files);
+    if(!files.length){setUp("Choose at least one PDF.");return}
+    uploadAll(document.getElementById("us").value,files)});
   if(!msg)window.scrollTo(0,0);
   bar();
 }
 function bar(){
-  var sel=items.filter(function(i){return cart.indexOf(i.id)>-1});
-  var tot=sel.reduce(function(s,i){return s+i.price},0);
+  var sel=cart.filter(function(sl){var s=bySlug(sl);return s&&s.files.length});
+  var tot=sel.length*price;
   document.getElementById("bar").classList.toggle("on",sel.length>0);
   document.body.classList.toggle("hasbar",sel.length>0);
-  document.getElementById("tot").innerHTML=sel.length?sel.length+(sel.length===1?" file":" files")+' selected<br><b>Total '+naira(tot)+'</b>':"";
+  document.getElementById("tot").innerHTML=sel.length?sel.length+(sel.length===1?" subject":" subjects")+' selected<br><b>Total '+naira(tot)+'</b>':"";
   return tot;
 }
 document.addEventListener("click",function(e){
-  var d=e.target.closest("[data-del]"),o=e.target.closest("[data-out]");
-  if(d){var id=Number(d.getAttribute("data-del"));
-    api("/api/files?id="+id,{method:"DELETE"}).then(function(){cart=cart.filter(function(c){return c!==id});return loadFiles()}).then(function(){route("Deleted.")}).catch(function(err){route(err.message)})}
-  if(o)api("/api/logout",{method:"POST"}).then(function(){isAdmin=false;route()});
+  var d=e.target.closest("[data-del]"),o=e.target.closest("[data-out]"),pg=e.target.closest("[data-page]");
+  if(pg){page+=pg.getAttribute("data-page")==="next"?1:-1;document.getElementById("list").innerHTML=cards()}
+  if(d){api("/api/files?id="+Number(d.getAttribute("data-del")),{method:"DELETE"}).then(loadFiles).then(function(){route("Deleted.")}).catch(function(err){route(err.message)})}
+  if(o)api("/api/logout",{method:"POST"}).then(function(){isAdmin=false;adminFiles=[];route()});
 });
 document.addEventListener("change",function(e){
   var c=e.target.closest("[data-pick]");if(!c)return;
-  var id=Number(c.getAttribute("data-pick")),i=cart.indexOf(id);
-  if(c.checked&&i<0)cart.push(id);
+  var sl=c.getAttribute("data-pick"),i=cart.indexOf(sl);
+  if(c.checked&&i<0)cart.push(sl);
   if(!c.checked&&i>-1)cart.splice(i,1);
-  c.closest(".row").classList.toggle("on",c.checked);bar();
+  var box=c.closest(".row,.card2");if(box)box.classList.toggle("on",c.checked);
+  bar();
 });
+document.getElementById("mn").addEventListener("click",function(){var d=document.getElementById("dp"),on=d.classList.toggle("on");this.setAttribute("aria-expanded",on)});
 document.getElementById("clr").addEventListener("click",function(){cart=[];route(" ")});
 document.getElementById("pay").addEventListener("click",function(){var t=bar();document.getElementById("mb").textContent="Your total is "+naira(t)+". We are still setting up payment. Once it opens, you will pay here and your files will unlock straight away.";document.getElementById("ov").classList.add("on")});
 document.getElementById("mc").addEventListener("click",function(){document.getElementById("ov").classList.remove("on")});
@@ -204,7 +307,7 @@ document.getElementById("ov").addEventListener("click",function(e){if(e.target.i
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.getElementById("ov").classList.remove("on")});
 window.addEventListener("hashchange",function(){route()});
 app.innerHTML='<p class="lead" style="padding-top:30px">Loading…</p>';
-Promise.all([loadFiles(),loadMe()]).then(function(){route()});
+loadMe().then(loadFiles).then(function(){route()});
 </script>
 </body>
 </html>
