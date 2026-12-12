@@ -20,3 +20,4 @@ Not built yet: payment and the download step after payment. The PDFs are stored 
 - `public/` the website (index.html, logo.png)
 - `api/` login, logout, me, files (list, add, delete) and upload (permission to upload PDFs)
 - `lib/` auth.js (admin session) and config.js (price and subject list)
+
